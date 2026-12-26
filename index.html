@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>GOYLEMON CHESS</title>
+<style>
+:root{color-scheme:dark;font-family:Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#101018;color:#f4f1fa;padding:22px}
+main{max-width:560px;margin:auto}
+h1{font-size:27px;letter-spacing:2px;margin:12px 0 6px;color:#d9b8ff}
+.sub{color:#aaa2b8;margin-bottom:24px}
+.card{background:#1b1a26;border:1px solid #393448;border-radius:16px;padding:17px;margin:14px 0}
+label{display:block;font-size:14px;color:#c9c1d5;margin:12px 0 7px}
+textarea,input,select{width:100%;border:1px solid #49445a;border-radius:10px;background:#11101a;color:white;padding:12px;font-size:15px}
+textarea{min-height:84px;resize:vertical}
+button{width:100%;border:0;border-radius:11px;padding:15px;background:#a66bdf;color:#140d1b;font-weight:bold;font-size:16px;margin-top:16px}
+#status{color:#c7a6e8;white-space:pre-wrap;overflow-wrap:anywhere}
+.big{font-size:24px;font-weight:bold;color:#d9b8ff}
+.small{color:#aaa2b8;font-size:13px}
+</style>
+</head>
+<body><main>
+<h1>GOYLEMON CHESS</h1>
+<div class="sub">Шахматный помощник · анализ лучшего хода</div>
+<div class="card">
+<label for="fen">Позиция FEN</label>
+<textarea id="fen">rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1</textarea>
+<label for="depth">Глубина анализа</label>
+<select id="depth"><option>10</option><option selected>15</option><option>18</option><option>20</option>
+</select>
+<button id="analyze">НАЙТИ ЛУЧШИЙ ХОД</button>
+</div>
+<div class="card">
+<div class="small">ЛУЧШИЙ ХОД</div><div class="big" id="move">—</div>
+<label>Оценка</label><div id="eval">—</div>
+<label>Продолжение</label><div id="line">—</div>
+<p class="small">Для анализа требуется интернет. Вставь полную FEN-позицию. Приложение пока не распознаёт доску камерой.</p>
+</div>
+<div id="status"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+$("analyze").addEventListener("click", async()=>{
+ const fen=$("fen").value.trim(), depth=$("depth").value;
+ $("status").textContent="Анализируем позицию…";
+ $("move").textContent="—"; $("eval").textContent="—"; $("line").textContent="—";
+ try{
+  const url="https://stockfish.online/api/s/v2.php?fen="+encodeURIComponent(fen)+"&depth="+depth+"&mode=bestmove";
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("Сервер вернул HTTP "+response.status);
+  const data=await response.json();
+  if(!data.success) throw new Error(data.data||"Не удалось получить анализ");
+  $("move").textContent=data.bestmove||"Ход не найден";
+  $("eval").textContent=data.evaluation??"—";
+  $("line").textContent=data.continuation||"—";
+  $("status").textContent="Анализ завершён.";
+ }catch(e){$("status").textContent="Ошибка: "+e.message+"\nПроверь FEN и подключение к интернету.";}
+});
+</script>
+</body></html>
